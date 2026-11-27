@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>סיכום שרשראות ומדגמים - CheeseFork</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; width: min(96vw, 1800px); box-sizing: border-box; margin: 25px auto; padding: 0 20px; background: #f1f5f9; color: #0f172a; }
+    h1 { font-size: 1.5rem; margin-bottom: 4px; }
+    .subtitle { color: #475569; margin-bottom: 22px; font-size: 0.95rem; }
+    
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin-bottom: 24px; }
+    .card { background: white; border: 2px solid #e2e8f0; border-radius: 10px; padding: 16px; cursor: pointer; transition: 0.15s; box-shadow: 0 1px 2px rgba(0,0,0,0.05); }
+    .card:hover { border-color: #94a3b8; }
+    .card.active { border-color: #2563eb; background: #eff6ff; }
+    .card-title { font-weight: 700; font-size: 1.05rem; margin-bottom: 6px; }
+    .card-avg { font-size: 1.8rem; font-weight: 800; color: #1e293b; margin: 6px 0; }
+    .card-meta { font-size: 0.83rem; color: #475569; line-height: 1.4; }
+
+    .panel { background: white; border-radius: 10px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    .panel-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; border-bottom: 1px solid #e2e8f0; padding-bottom: 10px; }
+    .panel-header h2 { margin: 0; font-size: 1.2rem; }
+    
+    table { width: 100%; border-collapse: collapse; }
+    .course-table { min-width: 1550px; }
+    th, td { padding: 11px 12px; text-align: right; border-bottom: 1px solid #e2e8f0; font-size: 0.92rem; }
+    th { background: #f8fafc; color: #334155; font-weight: 600; }
+    .course-table th, .course-table td { vertical-align: top; }
+    .course-table td { overflow-wrap: anywhere; }
+    .course-table th { min-width: 4em; word-break: keep-all; overflow-wrap: normal; }
+    .high { color: #15803d; font-weight: 700; }
+    .mid { color: #b45309; font-weight: 700; }
+    .low { color: #b91c1c; font-weight: 700; }
+    .badge { font-size: 0.75rem; padding: 2px 7px; border-radius: 4px; background: #e2e8f0; display: inline-block; }
+    .badge-req { background: #fee2e2; color: #991b1b; font-weight: 600; }
+    .badge-offering { background: #e0f2fe; color: #075985; white-space: nowrap; }
+    .badge-overlap { background: #ede9fe; color: #5b21b6; }
+    .badge-complete { background: #dcfce7; color: #166534; }
+    .choice-header th { background: #eff6ff; }
+    .choice-muted { background: #f8fafc; color: #64748b; }
+    .prerequisite-cell { min-width: 230px; max-width: 350px; overflow-wrap: anywhere; }
+    .prerequisite-expression { white-space: pre-wrap; }
+    .completed-input { width: min(100%, 520px); box-sizing: border-box; }
+    .offering-date { display: block; color: #475569; font-size: .75rem; white-space: nowrap; }
+    .course-details { margin: 18px 0; padding: 14px; background: #f8fafc; border-radius: 8px; line-height: 1.6; }
+    .course-details p { margin: 6px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .sem-breakdown { font-size: 0.82rem; color: #475569; font-family: monospace; direction: ltr; text-align: right; }
+    a.cf-link { color: #2563eb; text-decoration: none; font-weight: 600; font-size: 0.85rem; }
+    a.cf-link:hover { text-decoration: underline; }
+    .controls, .summary { margin-bottom: 20px; }
+    .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+    select, input, textarea, button { font: inherit; }
+    select, input[type="number"], textarea, button { border: 1px solid #94a3b8; border-radius: 6px; padding: 6px; background: white; color: #0f172a; }
+    button { cursor: pointer; }
+    button:hover { border-color: #2563eb; }
+    input[type="number"] { width: 5em; }
+    input[type="checkbox"] { width: 1.1em; height: 1.1em; vertical-align: middle; }
+    .summary h2 { margin-top: 0; }
+    .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+    .status { padding: 12px; background: #f8fafc; border-radius: 8px; line-height: 1.6; }
+    .notice { color: #475569; font-size: .88rem; line-height: 1.5; }
+    .error { color: #b91c1c; }
+    .table-wrap { overflow-x: auto; }
+    .panel-header { flex-wrap: wrap; gap: 8px; }
+    .card { text-align: right; width: 100%; }
+    .card:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 3px solid #60a5fa; outline-offset: 2px; }
+    dialog { border: 0; border-radius: 10px; padding: 20px; width: min(950px, 90vw); max-height: 85vh; }
+    dialog::backdrop { background: #0f172a99; }
+    .dialog-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .dialog-header h2 { margin: 0; }
+    @media (max-width: 600px) {
+      body { margin: 15px auto; padding: 0 12px; }
+      .panel { padding: 14px; }
+      th, td { padding: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <h1>השוואת שרשראות ובניית מסלול</h1>
+  <div class="subtitle">בחרו שרשרת להצגת הקורסים, סמנו קורסים מתוכננים והקצו כל קורס לשרשרת אחת בלבד.</div>
+
+  <div class="panel controls">
+    <label for="windowSelect">חלון מדגם:
+      <select id="windowSelect">
+        <option value="1">הסמסטר האחרון</option>
+        <option value="3" selected>ממוצע 3 הסמסטרים האחרונים</option>
+        <option value="5">ממוצע 5 הסמסטרים האחרונים</option>
+      </select>
+    </label>
+    <label for="showInactive"><input type="checkbox" id="showInactive"> הצגת קורסים ישנים / לא פעילים</label>
+  </div>
+
+  <section class="panel summary" aria-labelledby="summaryTitle">
+    <h2 id="summaryTitle">סיכום התכנון</h2>
+    <p id="gpaSummary" aria-live="polite"></p>
+    <div id="trackSummary" class="summary-grid"></div>
+    <p><label for="completedOther">קורסי קדם נוספים שכבר הושלמו (מספרים בני 6–8 ספרות, מופרדים בפסיק או ברווח):</label><br>
+      <textarea id="completedOther" class="completed-input" rows="2" aria-describedby="completedOtherStatus"></textarea>
+      <span id="completedOtherStatus" class="notice" role="status"></span>
+    </p>
+    <p class="notice">בחירה היא תכנון לשרשרת; סמנו בנפרד קורסים שהושלמו לצורך בדיקת קדמים. סימון השלמה בטבלה מוסיף לתכנון קורס ששייך לקבוצה הנוכחית. קורס מהרשימה הנוספת אינו מוקצה אוטומטית לשרשרת; יש לבחור ולהקצות אותו כדי שייספר בדרישותיה. הקדמים נבדקים לפי הקורסים שסומנו כהושלמו בלבד; צמודים ותנאים אחרים מחייבים בדיקה בנפרד. פרט לביולוגיה 1, הממוצע משתמש בציון היסטורי משוער גם לקורס שסומן כהושלם.</p>
+    <p class="notice">נקודות הזכות נטענות מקטלוג המקצועות וניתנות לעריכה. אם אינן זמינות, יש להזין אותן ידנית. קורס ללא נקודות או ללא ציון אינו נכלל בממוצע ומצוין כחסר. ציוני הסמסטרים משוקללים לפי מספר הנבחנים; חציון המדגם הוא ממוצע משוקלל של חציוני הסמסטרים, לא חציון מאוחד.</p>
+    <p class="notice">לכל סמסטר נבחר ציון סופי משולב (Finals), אם קיים; אחרת הציון הסופי של מועד א׳ או ב׳, ולבסוף ציון הבחינה. שיעור הכישלון מחושב מנתוני העוברים/נכשלים שבמאגר, שאינו מספק כאן התפלגות ציונים לפי טווחים. מדגמים מסמסטרים שונים עשויים לכלול את אותם סטודנטים.</p>
+    <p class="notice">תגי העונות מבוססים על עד ששת הסמסטרים המתועדים האחרונים במאגר ההיסטוגרמות, ולא על מערכת השעות המתוכננת. היעדר היסטוגרמה אינו מוכיח שהקורס לא הוצע.</p>
+    <p class="notice">כללי קבוצות ההתמחות ורשימות המקצועות מבוססים על <a href="https://ece.technion.ac.il/wp-content/uploads/2025/10/04-%D7%94%D7%A0%D7%93%D7%A1%D7%AA-%D7%97%D7%A9%D7%9E%D7%9C-%D7%95%D7%9E%D7%97%D7%A9%D7%91%D7%99%D7%9D-%D7%AA%D7%A9%D7%A4%D7%B4%D7%95.pdf" target="_blank" rel="noopener noreferrer">קטלוג הנדסת חשמל תשפ״ו (2025–26)</a>, עמ׳ 5–7. יש לוודא שהקטלוג מתאים לשנת הכניסה שלכם. מקצועות חלופיים נספרים פעם אחת בקבוצה. בקבוצה 11 תוקן מספר המקצוע של ארכיטקטורות מחשבים מתקדמות ל־00460853 לפי יתר הקטלוג ומאגר המקצועות.</p>
+    <p id="loadStatus" class="notice" role="status">טוען נתונים...</p>
+    <p id="catalogStatus" class="notice" role="status">טוען קטלוג מקצועות...</p>
+  </section>
+
+  <div class="cards" id="cards"></div>
+
+  <div class="panel">
+    <div class="panel-header">
+      <h2 id="panelTitle">טוען נתונים מ-CheeseFork...</h2>
+      <span id="panelRule" class="badge"></span>
+    </div>
+    <label id="trackModeLabel" hidden>סוג הקבוצה:
+      <select id="trackMode"></select>
+    </label>
+    <div id="researchSetup" hidden>
+      <p class="notice">בקבוצת המחקר המקצועות הנוספים נקבעים על ידי מנחה. הזינו עד שלושה מספרי מקצוע מאושרים, ובחרו אותם בטבלה; אישור המנחה אינו נבדק אוטומטית.</p>
+      <label for="researchIds">מספרי המקצועות שאושרו:</label>
+      <input id="researchIds" type="text" class="completed-input" placeholder="מספרים מופרדים בפסיק או ברווח">
+      <button type="button" id="applyResearch">עדכון מקצועות</button>
+      <span id="researchStatus" class="notice" role="status"></span>
+    </div>
+    <p id="filterStatus" class="notice" role="status"></p>
+    <div class="table-wrap" role="region" aria-label="טבלת קורסים" tabindex="0"><table class="course-table">
+      <thead>
+        <tr>
+          <th>בחירה</th>
+          <th>הושלם</th>
+          <th>קורס</th>
+          <th>סטטוס</th>
+          <th>קדמים</th>
+          <th>עונות מתועדות</th>
+          <th>נקודות זכות</th>
+          <th>הקצאה לשרשרת</th>
+          <th>ממוצע מדגם</th>
+          <th>ממוצע חציונים</th>
+          <th>גודל מדגם</th>
+          <th>כישלון</th>
+          <th>פירוט סמסטרים אחרונים</th>
+          <th>פרטים וקישור</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table></div>
+  </div>
+
+  <dialog id="historyDialog" aria-labelledby="historyTitle">
+    <div class="dialog-header"><h2 id="historyTitle"></h2><button id="closeHistory" type="button">סגירה</button></div>
+    <section id="courseDetails" class="course-details" aria-label="פרטי קטלוג"></section>
+    <h3>היסטוריית ציונים</h3>
+    <p class="notice">סוג הנתון מציין אם מוצג ציון סופי או ציון בחינה. מוצגים גם סמסטרים ללא נתוני ציונים.</p>
+    <div class="table-wrap"><table>
+      <thead><tr><th>סמסטר</th><th>מרצים</th><th>סוג</th><th>נבחנים</th><th>ממוצע</th><th>חציון</th><th>כישלון</th></tr></thead>
+      <tbody id="historyBody"></tbody>
+    </table></div>
+  </dialog>
+
+  <script>
+    const tracks = [
+      {
+        id: '7',
+        title: '7. אותות ומערכות ביולוגיים',
+        rule: 'נדרשים 3 קורסים (כולל ביולוגיה 1 שכבר עשית)',
+        courses: [
+          { id: '00460326', name: 'מבוא לאותות ומערכות ביולוגיים', req: true, tag: 'חובה' },
+          { id: '00460332', name: 'מערכות ראיה ושמיעה', req: true, tag: 'בחירת חובה' },
+          { id: '00440191', name: 'מערכות בקרה 1', req: true, tag: 'בחירת חובה' },
+          { id: '03360522', name: 'מבוא לבקרה במערכות ביו-רפואיות', req: true, tag: 'בחירת חובה' },
+          { id: '01340058', name: 'ביולוגיה 1', req: false, tag: 'הושלם (100)' },
+          { id: '00460831', name: 'מבוא לדימות רפואי', req: false, tag: 'חופף 8' },
+          { id: '00460010', name: 'הסקה סטטיסטית', req: false, tag: 'חופף 8' },
+          { id: '00460743', name: 'עיבוד אותות מרחבי', req: false, tag: 'חופף 8' },
+          { id: '03360504', name: 'עקרונות דימות תהודה מגנטית', req: false, tag: 'חופף 8' },
+          { id: '00460041', name: 'רשתות עצביות ביולוגיות', req: false, tag: 'בחירה' },
+          { id: '03360208', name: 'שיטות באנליזה של אותות ביולוגיים', req: false, tag: 'בחירה' }
+        ]
+      },
+      {
+        id: '8',
+        title: '8. עיבוד אותות ותמונות',
+        rule: 'נדרשים 4 קורסים (אחד מ-DSP או עיבוד תמונות)',
+        courses: [
+          { id: '00460200', name: 'עיבוד וניתוח תמונות', req: true, tag: 'בחירת חובה' },
+          { id: '00440198', name: 'מבוא לעיבוד ספרתי של אותות (DSP)', req: true, tag: 'בחירת חובה' },
+          { id: '00460332', name: 'מערכות ראיה ושמיעה', req: false, tag: 'חופף 7' },
+          { id: '00460831', name: 'מבוא לדימות רפואי', req: false, tag: 'חופף 7' },
+          { id: '00460010', name: 'הסקה סטטיסטית', req: false, tag: 'חופף 7' },
+          { id: '00460743', name: 'עיבוד אותות מרחבי', req: false, tag: 'חופף 7' },
+          { id: '03360504', name: 'עקרונות דימות תהודה מגנטית', req: false, tag: 'חופף 7' },
+          { id: '00460195', name: 'מערכות לומדות', req: false, tag: 'בחירה' },
+          { id: '00460746', name: 'אלגוריתמים ויישומים בראייה ממוחשבת', req: false, tag: 'בחירה' },
+          { id: '00460747', name: 'למידה עמוקה לאותות דיבור', req: false, tag: 'בחירה' },
+          { id: '00460201', name: 'עיבוד אותות אקראיים', req: false, tag: 'בחירה' },
+          { id: '00460745', name: 'עיבוד ספרתי של אותות', req: false, tag: 'בחירה' }
+        ]
+      },
+      {
+        id: '4',
+        title: '4. מיקרואלקטרוניקה וננואלקטרוניקה',
+        rule: 'נדרשים 4 קורסים (בודדת) או 7 (כפולה)',
+        courses: [
+          { id: '00460880', name: 'תכן לוגי ממוחשב של שבבים', req: false, tag: 'בחירה' },
+          { id: '00460918', name: 'תכן פיסי ממוחשב של שבבים', req: false, tag: 'בחירה' },
+          { id: '00460237', name: 'מעגלים משולבים - מבוא ל-VLSI', req: false, tag: 'חופף 9' },
+          { id: '00460864', name: 'ערוצי תקשורת מהירים בין שבבים', req: false, tag: 'בחירה' },
+          { id: '00460225', name: 'עקרונות פיסיקליים של התקני מוליכים למחצה', req: false, tag: 'בחירה' },
+          { id: '00440231', name: 'התקנים אלקטרוניים 1 (MOS)', req: false, tag: 'בחירה' },
+          { id: '00460052', name: 'אופטואלקטרוניקה קוונטית', req: false, tag: 'בחירה' },
+          { id: '00460129', name: 'פיזיקה של מצב מוצק ח\'', req: false, tag: 'בחירה' },
+          { id: '00460241', name: 'מכניקה קוונטית', req: false, tag: 'בחירה' }
+        ]
+      },
+      {
+        id: '9',
+        title: '9. מעגלים אלקטרוניים משולבים',
+        rule: 'נדרשים 3 קורסים (חובה 00460042 + ממירי מתח)',
+        courses: [
+          { id: '00460042', name: 'תכן מעגלים אנלוגיים', req: true, tag: 'חובה' },
+          { id: '00440139', name: 'ממירי מתח ממותגים', req: true, tag: 'בחירת חובה' },
+          { id: '00460237', name: 'מעגלים משולבים - מבוא ל-VLSI', req: false, tag: 'חופף 4' },
+          { id: '00460045', name: 'תכן ממירים ממותגים', req: false, tag: 'בחירה' },
+          { id: '00460187', name: 'תכן מעגלים אנלוגיים (מתקדם)', req: false, tag: 'בחירה' },
+          { id: '00460188', name: 'מעגלים אלקטרוניים לאותות מעורבים', req: false, tag: 'בחירה' },
+          { id: '00460903', name: 'מעגלים משולבים ב-CMOS בתדר רדיו (RF)', req: false, tag: 'בחירה' },
+          { id: '00440294', name: 'מיכשור אלקטרוני', req: false, tag: 'בחירה' }
+        ]
+      }
+    ];
+
+    const catalogTracks = [
+      ['1', 'רשתות מחשבים', '3 קורסים; חובה רשתות 1 ורשתות 2', '00440334 00460005 00460001 00460002 00460203 00460197 01040193 02360330 00460195 00460205 00460209 00460272 00460280 02360350 00460733 00460881 02360309'],
+      ['2', 'בקרה ורובוטיקה', '3 קורסים; חובה בקרה 1 ואחד מבקרה 2 או מבוא לרובוטיקה', '00440191 00460192 00460212 00440139 00460042 00440198 00460203 00460195 00460196 00460197 01040193 02360330 00460189 00460213 00460868 00350001 00860755'],
+      ['3', 'תקשורת ואינפורמציה', 'בודדת: 3 קורסים; כפולה: 6 קורסים', '00460206 00460204 00460205 00460208 00460733 02360309 00440214 00440198 00440334 00460005 00460187 00460201 00460216 00460242 00460256 00460734 00460743 00460868'],
+      ['4', 'מיקרואלקטרוניקה וננואלקטרוניקה', 'בודדת: 3 קורסים; כפולה: 6 קורסים', '00460225 00440231 00460237 00460052 00460129 00460241 01240408 00440239 00460012 00460230 00460232 00460239 00460240 00460242 00460243 00460265 00460773 00460851 00460968'],
+      ['5', 'אלקטרומגנטיות ופוטוניקה', 'בודדת: 3 קורסים; כפולה: 6 קורסים', '00460248 00460256 00460052 00460053 00460055 00460216 00460241 00460242 00460243 00460244 00460249 00460250 00460251 00460257 00460342 00460773 00460851 01160210 01160041 03360504'],
+      ['6', 'מחשבים', 'בודדת: 4 קורסים; כפולה: 7 קורסים', '00460209 00460267 00460002 00440334 00460005 00460054 00460195 00460197 01040193 02360330 00460237 00460265 00460266 00460268 00460271 00460272 00460275 00460277 00460278 00460279 00460280 02360350 00460345 00460853 00460864 00460880 00460918 02360370 02360990'],
+      ['7', 'אותות ומערכות ביולוגיים', '3 קורסים; חובה מבוא ואחד משלושת מקצועות הבחירה המחייבים', '00460326 00460332 00440191 03360522 00460010 00460041 00460743 00460831 01340058 01160029 03360208 03360504'],
+      ['8', 'עיבוד אותות ותמונות', '4 קורסים; חובה אחד ממבוא לעיבוד ספרתי או עיבוד תמונות', '00440198 00460200 00460010 00460745 00460195 00460197 01040193 02360330 00460201 00460249 00460332 00460345 00460733 00460743 00460746 00460747 00460831 00460868 03360504'],
+      ['9', 'מעגלים אלקטרוניים משולבים', '3 קורסים; חובה מבוא ל־VLSI', '00460237 00460045 00460187 00460188 00460903 00440139 00440294 00460189 00460265 00460880 00440214 00460864 00460881 00460918'],
+      ['10', 'קבוצת התמחות למצטיינים', 'מסלול מתמטי או מסלול מחקרי באישור מנחה', '00440180 01040142 01040158 01040165 01040286 01040144 01040177 01040279 01040280 01040293 01060349'],
+      ['11', 'למידת מכונה ומערכות נבונות', '3 קורסים; חובה מערכות לומדות ואחד משלושת מקצועות הליבה', '00460195 00460202 00460203 00460217 00460010 00440191 00460197 01040193 02360330 00460201 00460212 00460215 00460733 00460041 00460200 00460213 00460746 00460747 00460853'],
+      ['12', 'אנרגיה ומערכות הספק', '3 קורסים; חובה מבוא למערכות הספק ואחד מממירי מתח או הנע חשמלי', '00460042 00440139 00340034 00440191 00440198 00460044 00460045 00460197 01040193 02360330 00340035'],
+      ['13', 'טכנולוגיות קוונטיות', 'בודדת: 3 קורסים; כפולה: 6 קורסים', '00460243 01260604 01260605 02360990 01160031 00460052 00460053 00460054 00460232 00460240 00460241 00460734 01160037']
+    ];
+    const fallbackNames = {
+      '00460001': 'הנדסת מערכות תוכנה מבוזרות', '00460196': 'בקרה לא לינארית',
+      '00460204': 'תקשורת אנלוגית', '00460242': 'פיזיקה סטטיסטית להנדסת חשמל',
+      '00460743': 'עיבוד אותות מרחבי', '00460129': "פיזיקה של מצב מוצק ח'",
+      '00460230': 'התקנים אלקטרוניים מתקדמים', '00460851': 'לייזרים של מוליכים למחצה והתקנים פוטוניים משולבים',
+      '00460244': 'תופעות גלים', '00460250': 'אי לינאריות ומבנים מחזוריים בפוטוניקה',
+      '00460268': 'הנדסת מעבדי מחשב', '00460345': 'גרפיקה ממוחשבת',
+      '00460853': 'ארכיטקטורות מחשבים מתקדמות', '00440294': 'מיכשור אלקטרוני',
+      '01160037': 'מיחשוב קוונטי רועש', '00460042': 'מבוא למערכות הספק ורשת חכמה'
+    };
+    const oldTracks = tracks.slice();
+    tracks.length = 0;
+    for (const [id, title, rule, ids] of catalogTracks) {
+      const old = oldTracks.find(track => track.id === id);
+      const courseIds = ids.split(' ');
+      const courses = courseIds.map(courseId => old?.courses.find(c => c.id === courseId) ||
+        { id: courseId, name: fallbackNames[courseId] || courseId, req: false, tag: 'בחירה' });
+      if (old) courses.push(...old.courses.filter(c => !courseIds.includes(c.id)).map(c => ({ ...c, legacy: true })));
+      tracks.push({ id, title: `${id}. ${title}`, rule, courses });
+    }
+
+    const courseCache = Object.create(null);
+    const courseRequests = new Map();
+    const catalogCache = Object.create(null);
+    const catalogNames = Object.create(null);
+    const selections = { '01340058': { credits: null, track: '7' } };
+    const completedCourses = new Set(['01340058']);
+    let completedOther = new Set();
+    let catalogLoading = true;
+    let detailsCourseId = null;
+    const choice = (required, courses) => ({ required, courses: courses.split(' ') });
+    const rules = {
+      '1': { count: 3, mandatory: ['00440334', '00460005'], choices: [] },
+      '2': { count: 3, mandatory: ['00440191'], choices: [choice(1, '00460192 00460212')] },
+      '3': { modes: {
+        single: { count: 3, mandatory: ['00460206'], choices: [choice(1, '00460205 02360309 00460204 00460733 00460208')] },
+        double: { count: 6, mandatory: ['00460206'], choices: [choice(2, '00460205 02360309 00460204 00460733 00460208')] }
+      } },
+      '4': { modes: {
+        single: { count: 3, mandatory: ['00460225', '00440231'], choices: [] },
+        double: { count: 6, mandatory: ['00460225', '00440231'], choices: [] }
+      } },
+      '5': { modes: {
+        single: { count: 3, mandatory: [], choices: [choice(1, '00460248 00460256')] },
+        double: { count: 6, mandatory: [], choices: [choice(2, '00460248 00460256')] }
+      } },
+      '6': { modes: {
+        single: { count: 4, mandatory: ['00460209'], choices: [choice(1, '00460267 00460002')] },
+        double: { count: 7, mandatory: ['00460209'], choices: [choice(2, '00460267 00460002')] }
+      } },
+      '7': { count: 3, mandatory: ['00460326'], choices: [choice(1, '00460332 00440191 03360522')] },
+      '8': { count: 4, mandatory: [], choices: [choice(1, '00460200 00440198')] },
+      '9': { count: 3, mandatory: ['00460237'], choices: [] },
+      '10': { modes: {
+        math: { count: 3, mandatory: ['01040142'], choices: [choice(1, '01040158 01040165 01040286')] },
+        research: { count: 4, mandatory: ['00440180'], choices: [] }
+      } },
+      '11': { count: 3, mandatory: ['00460195'], choices: [choice(1, '00460202 00460203 00460217')] },
+      '12': { count: 3, mandatory: ['00460042'], choices: [choice(1, '00440139 00340034')] },
+      '13': { modes: {
+        single: { count: 3, mandatory: ['00460243'], choices: [choice(1, '02360990 01160031 00460734')] },
+        double: { count: 6, mandatory: ['00460243'], choices: [choice(1, '02360990 01160031 00460734')] }
+      } }
+    };
+    const trackModes = { '3': 'single', '4': 'single', '5': 'single', '6': 'single', '10': 'math', '13': 'single' };
+    const optimizationAlternatives = ['00460197', '01040193', '02360330'];
+    const alternatives = {
+      '1': [optimizationAlternatives], '2': [optimizationAlternatives],
+      '4': [['00460241', '01240408']], '6': [optimizationAlternatives],
+      '7': [['00440191', '03360522']], '8': [optimizationAlternatives],
+      '11': [optimizationAlternatives], '12': [optimizationAlternatives],
+      '13': [['01260604', '01260605'], ['02360990', '01160031']]
+    };
+    let researchIds = [];
+    let activeTrackId = '7';
+    const byId = id => document.getElementById(id);
+    const escapeHtml = value => String(value).replace(/[&<>"']/g, ch =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch]);
+    const number = value => {
+      if (value === null || value === undefined || String(value).trim() === '') return null;
+      const n = Number(value);
+      return Number.isFinite(n) ? n : null;
+    };
+    const format = value => value === null ? '—' : value.toFixed(1);
+    const courseName = id => catalogNames[id] || fallbackNames[id] || tracks.flatMap(t => t.courses).find(c => c.id === id)?.name || id;
+    const creditValue = id => selections[id]?.credits ?? catalogCache[id]?.credits ?? '';
+
+    function currentRule(trackId) {
+      const rule = rules[trackId];
+      return rule.modes ? rule.modes[trackModes[trackId]] : rule;
+    }
+
+    function activeCourses(track) {
+      if (track.id !== '10') return track.courses.filter(c => !c.legacy);
+      return track.courses.filter(c => !c.legacy && (trackModes['10'] === 'math' ? c.id !== '00440180' && !c.custom : c.id === '00440180' || researchIds.includes(c.id)));
+    }
+
+    function countedCourses(trackId, ids) {
+      let count = ids.length;
+      for (const group of alternatives[trackId] || []) {
+        const selected = group.filter(id => ids.includes(id)).length;
+        count -= Math.max(0, selected - 1);
+      }
+      return count;
+    }
+
+    function choiceProgress(trackId, group) {
+      const count = countedCourses(trackId, group.courses.filter(id => selections[id]?.track === trackId));
+      return { count, fulfilled: count >= group.required };
+    }
+
+    function evaluatePrerequisites(expression) {
+      const tokens = [];
+      const tokenPattern = /\s*(\d{8}|או|ו\s*[-־]|\(|\))/gy;
+      const text = expression.trim();
+      while (tokenPattern.lastIndex < text.length) {
+        const match = tokenPattern.exec(text);
+        if (!match) return null;
+        tokens.push(match[1].replace(/\s/g, '').replace('־', '-'));
+      }
+      let index = 0;
+      function primary() {
+        const token = tokens[index++];
+        if (token === '(') {
+          const value = disjunction();
+          if (value === null || tokens[index++] !== ')') return null;
+          return value;
+        }
+        return token && /^\d{8}$/.test(token) ? completedCourses.has(token) || completedOther.has(token) : null;
+      }
+      function conjunction() {
+        let value = primary();
+        if (value === null) return null;
+        while (tokens[index] === 'ו-') {
+          index++;
+          const next = primary();
+          if (next === null) return null;
+          value = value && next;
+        }
+        return value;
+      }
+      function disjunction() {
+        let value = conjunction();
+        if (value === null) return null;
+        while (tokens[index] === 'או') {
+          index++;
+          const next = conjunction();
+          if (next === null) return null;
+          value = value || next;
+        }
+        return value;
+      }
+      const result = disjunction();
+      return index === tokens.length ? result : null;
+    }
+
+    function prerequisiteCell(id) {
+      const info = catalogCache[id];
+      if (!info) return catalogLoading ? 'טוען קדמים...' : 'נתוני קדמים לא זמינים';
+      if (!info.prerequisites) return 'לא צוינו קדמים בקטלוג';
+      const result = evaluatePrerequisites(info.prerequisites);
+      const status = result === true ? '✓ הקדמים מתקיימים' : result === false ? '⚠ טרם סומנו כל הקדמים' : '⚠ נדרשת בדיקה ידנית';
+      const names = [...new Set(info.prerequisites.match(/\d{8}/g) || [])]
+        .filter(courseId => catalogNames[courseId])
+        .map(courseId => `${courseId} — ${catalogNames[courseId]}`);
+      return `<span class="${result === true ? 'high' : 'mid'}">${status}</span>
+        <div class="prerequisite-expression" dir="auto">${escapeHtml(info.prerequisites)}</div>
+        ${names.length ? `<details><summary>שמות הקדמים</summary>${names.map(name => `<div>${escapeHtml(name)}</div>`).join('')}</details>` : ''}
+        <span class="notice">קטלוג ${escapeHtml(info.semester)}</span>`;
+    }
+
+    function refreshPrerequisiteViews() {
+      document.querySelectorAll('[data-prerequisites]').forEach(cell => {
+        cell.innerHTML = prerequisiteCell(cell.dataset.prerequisites);
+      });
+    }
+
+    function offering(courseId) {
+      const recent = (courseCache[courseId]?.history || [])
+        .filter(s => /(?:01|02|03)$/.test(s.sem)).slice(0, 6);
+      const labels = [['01', 'חורף'], ['02', 'אביב'], ['03', 'קיץ']]
+        .filter(([suffix]) => recent.some(s => s.sem.endsWith(suffix)))
+        .map(([, label]) => label);
+      return {
+        text: labels.length ? labels.join(' + ') : (courseCache[courseId] ? 'לא ידוע' : 'טוען'),
+        title: recent.length ? `סמסטרים מתועדים: ${recent.map(s => s.sem).join(', ')}` : 'אין סמסטרים מתועדים',
+        latest: recent[0]?.sem || ''
+      };
+    }
+
+    async function fetchJson(url) {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.json();
+    }
+
+    function refreshCatalogViews() {
+      document.querySelectorAll('[data-course-name]').forEach(element => {
+        element.textContent = courseName(element.dataset.courseName);
+      });
+      document.querySelectorAll('[data-select], [data-completed], [data-credits], [data-assign]').forEach(input => {
+        const id = input.dataset.select || input.dataset.completed || input.dataset.credits || input.dataset.assign;
+        const label = input.dataset.select ? 'בחירת' : input.dataset.completed ? 'השלמת' : input.dataset.credits ? 'נקודות זכות עבור' : 'הקצאת';
+        input.setAttribute('aria-label', `${label} ${courseName(id)}`);
+      });
+      document.querySelectorAll('[data-credits]').forEach(input => {
+        const id = input.dataset.credits;
+        if (!selections[id] || selections[id].credits === null) input.value = creditValue(id);
+      });
+      renderSummary();
+      refreshPrerequisiteViews();
+      if (byId('historyDialog').open && detailsCourseId) renderCourseDetails(detailsCourseId);
+    }
+
+    async function loadCatalog(courseIds) {
+      const base = 'https://sap.cheesefork.cf';
+      const errors = [];
+      try {
+        const manifest = await fetchJson(`${base}/last_semesters.json`);
+        if (!Array.isArray(manifest) || !manifest.length) throw new Error('רשימת סמסטרים לא תקינה');
+        const semesters = manifest
+          .filter(s => Number.isInteger(s.year) && [200, 201, 202].includes(s.semester))
+          .map(s => ({ year: s.year, semester: s.semester }));
+        if (!semesters.length) throw new Error('רשימת סמסטרים לא תקינה');
+        semesters.sort((a, b) => b.year - a.year || b.semester - a.semester);
+        const latest = semesters[0];
+        for (let year = latest.year; year >= Math.max(2024, latest.year - 2); year--) {
+          for (const semester of [200, 201]) {
+            if ((year < latest.year || semester <= latest.semester) &&
+                !semesters.some(s => s.year === year && s.semester === semester)) {
+              semesters.push({ year, semester });
+            }
+          }
+        }
+        semesters.sort((a, b) => b.year - a.year || b.semester - a.semester);
+        for (const semester of semesters) {
+          const label = `${semester.year}_${semester.semester}`;
+          try {
+            const courses = await fetchJson(`${base}/courses_${label}.json`);
+            if (!Array.isArray(courses)) throw new Error('מבנה קטלוג לא תקין');
+            for (const course of courses) {
+              const info = course?.general;
+              const id = info?.['מספר מקצוע'];
+              if (typeof id !== 'string' || !/^\d{8}$/.test(id)) continue;
+              if (!catalogNames[id] && typeof info['שם מקצוע'] === 'string') catalogNames[id] = info['שם מקצוע'];
+              if (catalogCache[id]) continue;
+              const credits = number(info['נקודות']);
+              catalogCache[id] = {
+                credits: credits !== null && credits > 0 ? credits : null,
+                prerequisites: typeof info['מקצועות קדם'] === 'string' ? info['מקצועות קדם'].trim() : '',
+                corequisites: typeof info['מקצועות צמודים'] === 'string' ? info['מקצועות צמודים'].trim() : '',
+                semester: label
+              };
+            }
+            refreshCatalogViews();
+          } catch (error) {
+            errors.push(`${label}: ${error.message || String(error)}`);
+          }
+        }
+      } catch (error) {
+        errors.push(`רשימת סמסטרים: ${error.message || String(error)}`);
+      }
+      catalogLoading = false;
+      const missing = courseIds.filter(id => !catalogCache[id]);
+      byId('catalogStatus').textContent = (missing.length
+        ? `פרטי קטלוג לא נמצאו בקטלוגים שנבדקו עבור ${missing.length} קורסים: ${missing.join(', ')}. ניתן להזין נקודות ידנית.`
+        : 'פרטי הקטלוג נטענו לכל הקורסים.') +
+        (errors.length ? ` שגיאות טעינה: ${errors.join('; ')}.` : '');
+      byId('catalogStatus').classList.toggle('error', errors.length > 0);
+      refreshCatalogViews();
+    }
+
+    function parseSemester(sem, data) {
+      const staff = Array.isArray(data.Staff) ? data.Staff : [];
+      const lecturers = staff.filter(person => typeof person.title === 'string' && person.title.trim().startsWith('מרצה'));
+      const names = (lecturers.length ? lecturers : staff)
+        .map(person => person.name).filter(name => typeof name === 'string' && name.trim());
+      const result = { sem, lecturers: names.join(', '), exam: null, avg: null, med: null, students: null, failed: null, passFailTotal: null };
+      for (const key of ['Finals', 'Final_A', 'Final_B', 'Exam_A', 'Exam_B']) {
+        const exam = data[key];
+        if (!exam || typeof exam !== 'object') continue;
+        const avg = number(exam.average);
+        if (avg === null || avg < 0 || avg > 100) continue;
+        const students = number(exam.students);
+        const med = number(exam.median);
+        const match = typeof exam.passFail === 'string' && exam.passFail.match(/^\s*(\d+)\s*\/\s*(\d+)\s*$/);
+        result.exam = key;
+        result.avg = avg;
+        result.med = med !== null && med >= 0 && med <= 100 ? med : null;
+        result.students = students !== null && Number.isInteger(students) && students > 0 ? students : null;
+        if (match) {
+          result.failed = Number(match[2]);
+          result.passFailTotal = Number(match[1]) + result.failed;
+        }
+        break;
+      }
+      return result;
+    }
+
+    async function getCourseData(courseId) {
+      try {
+        const response = await fetch(`https://michael-maltsev.github.io/technion-histograms/${courseId}/index.json`);
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+        if (!data || typeof data !== 'object' || (Array.isArray(data) && data.length)) throw new Error('מבנה נתונים לא תקין');
+        const history = Object.entries(data)
+          .filter(([sem, value]) => /^\d{6}$/.test(sem) && value && typeof value === 'object' && !Array.isArray(value))
+          .sort(([a], [b]) => b.localeCompare(a))
+          .map(([sem, value]) => parseSemester(sem, value));
+        courseCache[courseId] = { history };
+      } catch (error) {
+        courseCache[courseId] = { error: error.message || String(error), history: [] };
+      }
+    }
+
+    function loadCourseData(courseId) {
+      if (!courseRequests.has(courseId)) courseRequests.set(courseId, getCourseData(courseId));
+      return courseRequests.get(courseId);
+    }
+
+    function summarize(courseId) {
+      const history = courseCache[courseId]?.history || [];
+      const samples = history.filter(s => s.avg !== null).slice(0, Number(byId('windowSelect').value));
+      const weighted = (items, key) => {
+        const usable = items.filter(s => s[key] !== null && s.students !== null);
+        const total = usable.reduce((sum, s) => sum + s.students, 0);
+        return total ? usable.reduce((sum, s) => sum + s[key] * s.students, 0) / total : null;
+      };
+      const countKnown = samples.every(s => s.students !== null);
+      const failureKnown = samples.length > 0 && samples.every(s => s.passFailTotal > 0);
+      const failureTotal = failureKnown ? samples.reduce((sum, s) => sum + s.passFailTotal, 0) : 0;
+      return {
+        samples,
+        avg: countKnown ? weighted(samples, 'avg') : null,
+        med: samples.every(s => s.med !== null && s.students !== null) ? weighted(samples, 'med') : null,
+        students: samples.length && countKnown ? samples.reduce((sum, s) => sum + s.students, 0) : null,
+        failure: failureTotal ? samples.reduce((sum, s) => sum + s.failed, 0) * 100 / failureTotal : null
+      };
+    }
+
+    function renderSummary() {
+      let totalCredits = 0;
+      let weightedGrades = 0;
+      const missing = [];
+      for (const [id, selection] of Object.entries(selections)) {
+        const credits = number(creditValue(id));
+        const grade = id === '01340058' ? 100 : summarize(id).avg;
+        if (credits === null || credits <= 0 || grade === null) {
+          missing.push(courseName(id));
+          continue;
+        }
+        totalCredits += credits;
+        weightedGrades += grade * credits;
+      }
+      byId('gpaSummary').textContent = `ממוצע משוקלל צפוי: ${totalCredits ? (weightedGrades / totalCredits).toFixed(2) : '—'} (${totalCredits.toFixed(1)} נקודות מחושבות).` +
+        (missing.length ? ` חסרים נתוני ציון או נקודות זכות: ${missing.join(', ')}.` : '');
+
+      byId('trackSummary').innerHTML = tracks.map(track => {
+        const valid = new Set(activeCourses(track).map(c => c.id));
+        const assigned = Object.keys(selections).filter(id => selections[id].track === track.id && valid.has(id));
+        const ignored = Object.keys(selections).filter(id => selections[id].track === track.id && !valid.has(id));
+        const rule = currentRule(track.id);
+        const count = rule.count;
+        const assignedCount = countedCourses(track.id, assigned);
+        const mandatoryMissing = rule.mandatory.filter(id => !assigned.includes(id));
+        const choicesMissing = rule.choices.filter(group => !choiceProgress(track.id, group).fulfilled);
+        const done = assignedCount >= count && !mandatoryMissing.length && !choicesMissing.length && (track.id !== '10' || trackModes['10'] !== 'research' || researchIds.length === 3);
+        const details = [];
+        if (mandatoryMissing.length) details.push(`חסרים קורסי חובה: ${mandatoryMissing.map(courseName).join(', ')}`);
+        if (ignored.length) details.push(`לא נספרים בגרסה הנוכחית: ${ignored.map(courseName).join(', ')}`);
+        if (track.id === '10' && trackModes['10'] === 'research') details.push(`יש להזין ולבחור שלושה מקצועות שאושרו על ידי המנחה (${researchIds.length}/3); האישור אינו נבדק אוטומטית.`);
+        rule.choices.forEach(group => {
+          const progress = choiceProgress(track.id, group);
+          details.push(`בחירה ${group.required} מתוך ${group.courses.length}: ${progress.count}/${group.required} ${progress.fulfilled ? '— הושלמה בתכנון' : `— יש לבחור: ${group.courses.map(courseName).join(' / ')}`}`);
+        });
+        return `<div class="status"><strong>${escapeHtml(track.title)}</strong><br>
+          <span class="${done ? 'high' : 'mid'}">${done ? 'הדרישות מתקיימות בתכנון' : 'טרם הושלם'}</span> — ${assignedCount}/${count} קורסים מוקצים
+          ${details.map(detail => `<br>${escapeHtml(detail)}`).join('')}</div>`;
+      }).join('');
+    }
+
+    function renderCards() {
+      byId('cards').innerHTML = tracks.map(track => {
+        const courses = activeCourses(track);
+        const stats = courses.map(c => summarize(c.id)).filter(d => d.avg !== null);
+        const avg = stats.length ? stats.reduce((sum, d) => sum + d.avg, 0) / stats.length : null;
+        const count = stats.reduce((sum, d) => sum + d.samples.length, 0);
+        return `<button type="button" class="card ${track.id === activeTrackId ? 'active' : ''}" data-track="${track.id}" aria-pressed="${track.id === activeTrackId}">
+          <div class="card-title">${escapeHtml(track.title)}</div><div class="card-avg">${format(avg)}</div>
+          <div class="card-meta">ממוצע קורסים שווה־משקל<br>מבוסס על ${stats.length}/${courses.length} קורסים, ${count} סמסטרים</div>
+        </button>`;
+      }).join('');
+    }
+
+    function renderPanel() {
+      const track = tracks.find(t => t.id === activeTrackId);
+      const rule = currentRule(track.id);
+      byId('panelTitle').textContent = track.title;
+      byId('panelRule').textContent = track.rule;
+      const modes = rules[track.id].modes;
+      byId('trackModeLabel').hidden = !modes;
+      if (modes) {
+        byId('trackMode').innerHTML = (track.id === '10'
+          ? [['math', 'מתמטית'], ['research', 'מחקרית']]
+          : [['single', 'בודדת'], ['double', 'כפולה']])
+          .map(([value, label]) => `<option value="${value}" ${trackModes[track.id] === value ? 'selected' : ''}>${label}</option>`).join('');
+      }
+      byId('researchSetup').hidden = track.id !== '10' || trackModes['10'] !== 'research';
+      const courses = [...activeCourses(track), ...track.courses.filter(c => c.legacy)];
+      const cutoffYear = new Date().getFullYear() - 3;
+      const isInactive = course => {
+        const history = (courseCache[course.id]?.history || [])
+          .filter(s => /^\d{4}(01|02|03)$/.test(s.sem));
+        return history.length > 0 && history.every(s => Number(s.sem.slice(0, 4)) < cutoffYear);
+      };
+      const inactiveCount = courses.filter(isInactive).length;
+      const showInactive = byId('showInactive').checked;
+      byId('filterStatus').textContent = `סמסטר מתועד החל מ־${cutoffYear}01 נחשב עדכני; קורסים ללא נתוני היסטוריה נשארים גלויים. ` +
+        `${inactiveCount} קורסים ישנים ${showInactive ? 'מוצגים' : 'מוסתרים'}. הסינון משפיע על הטבלה בלבד; הבחירות וממוצעי השרשראות נשמרים.`;
+      const enriched = courses.filter(c => showInactive || !isInactive(c))
+        .map(c => ({ ...c, data: summarize(c.id) }))
+        .sort((a, b) => (b.data.avg ?? -1) - (a.data.avg ?? -1));
+      function renderRow(c, group) {
+        const d = c.data;
+        const selected = Object.hasOwn(selections, c.id);
+        const selection = selections[c.id];
+        const eligible = tracks.filter(t => t.courses.some(course => course.id === c.id && !course.legacy));
+        const overlaps = c.legacy ? [] : eligible.filter(t => t.id !== track.id);
+        const progress = group ? choiceProgress(track.id, group) : null;
+        const mandatory = rule.mandatory.includes(c.id);
+        const status = c.legacy ? 'רשומה קודמת — לא בקבוצה בתשפ״ו' : group ? `בחירה ${group.required} מתוך ${group.courses.length}` : mandatory ? 'חובה' : c.id === '01340058' ? c.tag : 'בחירה';
+        const name = courseName(c.id);
+        const cls = d.avg === null ? '' : d.avg >= 84 ? 'high' : d.avg >= 76 ? 'mid' : 'low';
+        const breakdown = d.samples.map(s => `${s.sem} (${s.exam}): ${format(s.avg)}`).join(' | ');
+        const error = courseCache[c.id]?.error;
+        const season = offering(c.id);
+        return `<tr class="${progress?.fulfilled && !selected ? 'choice-muted' : ''}">
+          <td><input type="checkbox" data-select="${c.id}" aria-label="בחירת ${escapeHtml(name)}" ${selected ? 'checked' : ''} ${c.legacy ? 'disabled' : ''}></td>
+          <td><input type="checkbox" data-completed="${c.id}" aria-label="השלמת ${escapeHtml(name)}" ${completedCourses.has(c.id) || completedOther.has(c.id) ? 'checked' : ''} ${c.id === '01340058' || completedOther.has(c.id) ? 'disabled' : ''} ${completedOther.has(c.id) ? 'title="הקורס סומן ברשימת הקורסים שהושלמו"' : ''}></td>
+          <td><strong>${c.id}</strong> - <span data-course-name="${c.id}">${escapeHtml(name)}</span></td>
+          <td><span class="badge ${progress?.fulfilled ? 'badge-complete' : (group || mandatory ? 'badge-req' : '')}">${escapeHtml(status)}</span>
+            ${overlaps.map(t => `<span class="badge badge-overlap">חופף שרשרת ${escapeHtml(t.id)}</span>`).join(' ')}</td>
+          <td class="prerequisite-cell" data-prerequisites="${c.id}">${prerequisiteCell(c.id)}</td>
+          <td><span class="badge badge-offering" title="${escapeHtml(season.title)}">${escapeHtml(season.text)}</span>${season.latest ? `<span class="offering-date">אחרון: ${season.latest}</span>` : ''}</td>
+          <td><input type="number" min="0.1" step="0.1" inputmode="decimal" data-credits="${c.id}" aria-label="נקודות זכות עבור ${escapeHtml(name)}" value="${escapeHtml(creditValue(c.id))}" ${selected ? '' : 'disabled'}></td>
+          <td><select data-assign="${c.id}" aria-label="הקצאת ${escapeHtml(name)} לשרשרת" ${selected ? '' : 'disabled'}>
+            ${eligible.map(t => `<option value="${t.id}" ${selection?.track === t.id ? 'selected' : ''}>${escapeHtml(t.title)}${activeCourses(t).some(course => course.id === c.id) ? '' : ' (לא בגרסה הנוכחית)'}</option>`).join('')}
+          </select></td>
+          <td class="${cls}">${format(d.avg)}</td><td>${format(d.med)}</td>
+          <td>${d.samples.length ? `${d.samples.length} סמסטרים / ${d.students === null ? 'מספר נבחנים חסר' : d.students + ' נבחנים'}` : (error ? `שגיאה: ${escapeHtml(error)}` : 'אין נתונים')}</td>
+          <td>${d.failure === null ? '—' : format(d.failure) + '%'}</td>
+          <td class="sem-breakdown">${escapeHtml(breakdown || '—')}</td>
+          <td><button type="button" data-history="${c.id}">קדמים ופרטים</button> <a class="cf-link" href="https://cheesefork.cf/?course=${c.id}" target="_blank" rel="noopener noreferrer">CheeseFork ↗</a></td>
+        </tr>`;
+      }
+      const groups = rule.choices;
+      const groupRows = groups.map(group => {
+        const progress = choiceProgress(track.id, group);
+        const members = enriched.filter(c => group.courses.includes(c.id));
+        return `<tr class="choice-header"><th colspan="14" scope="rowgroup">בחירה ${group.required} מתוך ${group.courses.length} — ${progress.count}/${group.required} ${progress.fulfilled ? '✓ הושלמה בתכנון' : 'טרם הושלמה'}${members.length < group.courses.length ? ' (חלק מהאפשרויות מוסתרות בסינון)' : ''}</th></tr>` +
+          members.map(c => renderRow(c, group)).join('');
+      }).join('');
+      const otherRows = enriched.filter(c => !groups.some(group => group.courses.includes(c.id)))
+        .map(c => renderRow(c, null)).join('');
+      byId('tableBody').innerHTML = groupRows + otherRows || '<tr><td colspan="14">אין קורסים להצגה לפי הסינון הנוכחי.</td></tr>';
+    }
+
+    function renderCourseDetails(id) {
+      const info = catalogCache[id];
+      if (!info) {
+        byId('courseDetails').textContent = catalogLoading ? 'טוען פרטי קטלוג...' : 'פרטי הקטלוג אינם זמינים לקורס זה. אין להסיק מכך שאין לו קדמים או צמודים.';
+        return;
+      }
+      const referencedIds = [...new Set(`${info.prerequisites} ${info.corequisites}`.match(/\d{8}/g) || [])];
+      const names = referencedIds.filter(courseId => catalogNames[courseId])
+        .map(courseId => `${courseId} — ${catalogNames[courseId]}`);
+      byId('courseDetails').innerHTML = `
+        <p><strong>נקודות זכות:</strong> ${info.credits === null ? 'לא צוינו במאגר' : escapeHtml(info.credits)}</p>
+        <p><strong>מקצועות קדם:</strong> ${escapeHtml(info.prerequisites || 'לא צוינו במאגר')}</p>
+        <p><strong>מקצועות צמודים:</strong> ${escapeHtml(info.corequisites || 'לא צוינו במאגר')}</p>
+        ${names.length ? `<p><strong>שמות מקצועות זמינים:</strong><br>${names.map(escapeHtml).join('<br>')}</p>` : ''}
+        <p class="notice">מקור: קטלוג ${escapeHtml(info.semester)}. התנאים מוצגים כפי שפורסמו; יש לבדוק את הקטלוג העדכני לפני הרישום.</p>`;
+    }
+
+    function renderHistory(id) {
+      const data = courseCache[id];
+      detailsCourseId = id;
+      byId('historyTitle').textContent = `${courseName(id)} — ${id}`;
+      renderCourseDetails(id);
+      if (!data || data.error || !data.history.length) {
+        byId('historyBody').innerHTML = `<tr><td colspan="7">${escapeHtml(data?.error ? `לא ניתן לטעון נתונים: ${data.error}` : 'אין נתוני היסטוריה זמינים')}</td></tr>`;
+      } else {
+        byId('historyBody').innerHTML = data.history.map(s => `<tr>
+          <td>${escapeHtml(s.sem)}</td><td>${escapeHtml(s.lecturers || '—')}</td><td>${escapeHtml(s.exam || '—')}</td>
+          <td>${s.students ?? '—'}</td><td>${format(s.avg)}</td><td>${format(s.med)}</td>
+          <td>${s.passFailTotal > 0 ? format(s.failed * 100 / s.passFailTotal) + '%' : '—'}</td>
+        </tr>`).join('');
+      }
+      if (!byId('historyDialog').open) byId('historyDialog').showModal();
+    }
+
+    function render() {
+      renderSummary();
+      renderCards();
+      renderPanel();
+    }
+
+    byId('windowSelect').addEventListener('change', render);
+    byId('showInactive').addEventListener('change', renderPanel);
+    byId('trackMode').addEventListener('change', event => {
+      trackModes[activeTrackId] = event.target.value;
+      render();
+    });
+    byId('applyResearch').addEventListener('click', async () => {
+      const text = byId('researchIds').value.trim();
+      const codes = text ? text.split(/[\s,;]+/).filter(Boolean) : [];
+      const status = byId('researchStatus');
+      if (codes.some(code => !/^\d{6,8}$/.test(code))) {
+        status.textContent = 'יש להזין מספרי מקצוע בני 6–8 ספרות בלבד.';
+        status.classList.add('error');
+        return;
+      }
+      const ids = codes.map(code => code.padStart(8, '0'));
+      if (ids.length > 3 || new Set(ids).size !== ids.length || ids.includes('00440180')) {
+        status.textContent = 'יש להזין עד שלושה מקצועות שונים, בנוסף לנושא האישי.';
+        status.classList.add('error');
+        return;
+      }
+      const removed = researchIds.filter(id => !ids.includes(id) && selections[id]?.track === '10');
+      if (removed.length) {
+        status.textContent = `יש לבטל תחילה את בחירת המקצועות שהוסרו: ${removed.join(', ')}.`;
+        status.classList.add('error');
+        return;
+      }
+      const track = tracks.find(t => t.id === '10');
+      track.courses = track.courses.filter(c => !c.custom || ids.includes(c.id));
+      for (const id of ids) {
+        if (!track.courses.some(c => c.id === id)) track.courses.push({ id, name: fallbackNames[id] || id, custom: true });
+      }
+      researchIds = ids;
+      status.classList.remove('error');
+      status.textContent = `נטענים פרטי ${ids.length} מקצועות; יש לאשר את הבחירה מול המנחה.`;
+      render();
+      await Promise.all(ids.map(loadCourseData));
+      const errors = ids.filter(id => courseCache[id]?.error);
+      status.textContent = errors.length
+        ? `לא נטענו היסטוגרמות: ${errors.join(', ')}. יש לאשר את הבחירה מול המנחה.`
+        : `${ids.length} מקצועות נוספו; יש לאשר את הבחירה מול המנחה.`;
+      status.classList.toggle('error', errors.length > 0);
+      render();
+    });
+    byId('cards').addEventListener('click', event => {
+      const button = event.target.closest('[data-track]');
+      if (!button) return;
+      activeTrackId = button.dataset.track;
+      renderCards();
+      renderPanel();
+    });
+    byId('tableBody').addEventListener('change', event => {
+      const target = event.target;
+      if (target.dataset.select) {
+        const id = target.dataset.select;
+        if (target.checked) selections[id] = { credits: null, track: activeTrackId };
+        else delete selections[id];
+        renderSummary();
+        renderPanel();
+      } else if (target.dataset.completed) {
+        const id = target.dataset.completed;
+        if (target.checked) {
+          completedCourses.add(id);
+          if (!selections[id] && activeCourses(tracks.find(t => t.id === activeTrackId)).some(c => c.id === id)) {
+            selections[id] = { credits: null, track: activeTrackId };
+          }
+        } else {
+          completedCourses.delete(id);
+        }
+        renderSummary();
+        renderPanel();
+      } else if (target.dataset.assign) {
+        selections[target.dataset.assign].track = target.value;
+        renderSummary();
+        renderPanel();
+      }
+    });
+    byId('completedOther').addEventListener('input', event => {
+      const text = event.target.value.trim();
+      const codes = text ? text.split(/[\s,;]+/).filter(Boolean) : [];
+      const invalid = codes.filter(code => !/^\d{6,8}$/.test(code));
+      const status = byId('completedOtherStatus');
+      if (invalid.length) {
+        status.textContent = `מספרים לא תקינים: ${invalid.join(', ')}. הבדיקה משתמשת ברשימה התקינה הקודמת עד לתיקון.`;
+        status.classList.add('error');
+        return;
+      }
+      completedOther = new Set(codes.map(code => code.padStart(8, '0')));
+      status.textContent = `${completedOther.size} קורסים נוספים סומנו כהושלמו.`;
+      status.classList.remove('error');
+      renderPanel();
+    });
+    byId('tableBody').addEventListener('input', event => {
+      const id = event.target.dataset.credits;
+      if (!id) return;
+      selections[id].credits = event.target.value;
+      renderSummary();
+    });
+    byId('tableBody').addEventListener('click', event => {
+      const button = event.target.closest('[data-history]');
+      if (button) renderHistory(button.dataset.history);
+    });
+    byId('closeHistory').addEventListener('click', () => byId('historyDialog').close());
+
+    async function init() {
+      render();
+      const uniqueIds = [...new Set(tracks.flatMap(t => t.courses.map(c => c.id)))];
+      const catalogPromise = loadCatalog(uniqueIds);
+      let next = 0;
+      let finished = 0;
+      await Promise.all(Array.from({ length: Math.min(12, uniqueIds.length) }, async () => {
+        while (next < uniqueIds.length) {
+          const id = uniqueIds[next++];
+          await loadCourseData(id);
+          finished++;
+          byId('loadStatus').textContent = `טוען היסטוגרמות: ${finished}/${uniqueIds.length}`;
+        }
+      }));
+      const errors = uniqueIds.filter(id => courseCache[id].error);
+      byId('loadStatus').textContent = errors.length
+        ? `הנתונים נטענו; לא ניתן לטעון ${errors.length} קורסים: ${errors.join(', ')}. פרטי השגיאה מופיעים בטבלה.`
+        : 'נתוני כל הקורסים נטענו.';
+      byId('loadStatus').classList.toggle('error', errors.length > 0);
+      render();
+      if (byId('historyDialog').open && detailsCourseId) renderHistory(detailsCourseId);
+      await catalogPromise;
+    }
+
+    init();
+  </script>
+</body>
+</html>
